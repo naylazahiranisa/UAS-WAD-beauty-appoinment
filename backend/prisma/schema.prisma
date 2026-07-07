@@ -1,0 +1,131 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/@generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+enum TherapistLevel {
+  SENIOR
+  SPECIALIST
+  MASTER
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+model User {
+  id                       Int       @id @default(autoincrement())
+  role                     Role      @default(CUSTOMER)
+  name                     String
+  email                    String    @unique
+  passwordHash             String    @map("password_hash")
+  phone                    String?
+  avatarUrl                String?   @map("avatar_url")
+  locationPermissionGranted Boolean? @map("location_permission_granted")
+  lastLatitude             Float?    @map("last_latitude")
+  lastLongitude            Float?    @map("last_longitude")
+  createdAt                DateTime  @default(now()) @map("created_at")
+  bookings                 Booking[]
+  reviews                  Review[]
+
+  @@map("users")
+}
+
+model Branch {
+  id        Int        @id @default(autoincrement())
+  name      String
+  address   String
+  city      String     @default("")
+  phone     String     @default("")
+  lat       Float
+  lng       Float
+  rating    Float      @default(0.0)
+  imageUrl  String?    @map("image_url")
+  openTime  String     @map("open_time")
+  closeTime String     @map("close_time")
+  isActive  Boolean    @default(true) @map("is_active")
+  services   Service[]
+  therapists Therapist[]
+  bookings   Booking[]
+
+  @@map("branches")
+}
+
+model Service {
+  id            Int       @id @default(autoincrement())
+  name          String
+  category      String    @default("")
+  description   String?
+  price         Float     @default(0)
+  durationMins  Int       @map("duration_mins")
+  imageUrl      String?   @map("image_url")
+  isFeatured    Boolean   @default(false) @map("is_featured")
+  branchId      Int?      @map("branch_id")
+  branch        Branch?   @relation(fields: [branchId], references: [id])
+  bookings      Booking[]
+
+  @@map("services")
+}
+
+model Therapist {
+  id         Int       @id @default(autoincrement())
+  branchId   Int       @map("branch_id")
+  branch     Branch    @relation(fields: [branchId], references: [id])
+  name       String
+  level      TherapistLevel @default(SENIOR)
+  avatarUrl  String?   @map("avatar_url")
+  specialties String @default("")
+  bookings   Booking[]
+
+  @@map("therapists")
+}
+
+model Booking {
+  id          Int           @id @default(autoincrement())
+  userId      Int           @map("user_id")
+  user        User          @relation(fields: [userId], references: [id])
+  branchId    Int           @map("branch_id")
+  branch      Branch        @relation(fields: [branchId], references: [id])
+  serviceId   Int           @map("service_id")
+  service     Service       @relation(fields: [serviceId], references: [id])
+  therapistId Int?          @map("therapist_id")
+  therapist   Therapist?    @relation(fields: [therapistId], references: [id])
+  date        DateTime
+  timeStart   String        @map("time_start")
+  timeEnd     String        @map("time_end")
+  status      BookingStatus @default(PENDING)
+  subtotal    Float         @default(0)
+  taxFee      Float         @default(0) @map("tax_fee")
+  total       Float         @default(0)
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+  bookingCode String?       @unique @map("booking_code")
+  review      Review?
+
+  @@map("bookings")
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  bookingId Int      @unique @map("booking_id")
+  booking   Booking  @relation(fields: [bookingId], references: [id])
+  userId    Int      @map("user_id")
+  user      User     @relation(fields: [userId], references: [id])
+  rating    Int      @default(5)
+  comment   String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("reviews")
+}

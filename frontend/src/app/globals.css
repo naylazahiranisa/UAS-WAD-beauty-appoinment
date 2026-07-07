@@ -1,0 +1,33 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme inline {
+  --color-primary-deep: #3B0A85;
+  --color-primary-medium: #bc95c4;
+  --color-accent-gold: #C89B3C;
+  --color-bg-light: #F5F6FB;
+  --color-bg-lavender: #E8E9FA;
+  --color-text-dark: #1F2937;
+  --color-text-muted: #6B7280;
+  --color-success: #059669;
+  --color-error: #DC2626;
+  --color-border-light: #E5E7EB;
+  --color-pending: #D4A017;
+  --color-confirmed: #6D28D9;
+  --color-completed: #059669;
+  --color-cancelled: #DC2626;
+  --font-sans: 'Plus Jakarta Sans', 'Inter', 'Nunito Sans', sans-serif;
+}
+
+body {
+  background: var(--color-bg-light);
+  color: var(--color-text-dark);
+  font-family: var(--font-sans);
+}
+
+.find-nearby-map .leaflet-control-attribution {
+  font-size: 9px;
+  line-height: 1.2;
+  opacity: 0.72;
+  padding: 1px 4px;
+}
